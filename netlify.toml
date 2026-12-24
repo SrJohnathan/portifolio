@@ -1,6 +1,6 @@
 [build]
 command = "npm install && npm run build:netlify"
-publish = ".adaptivejs/output/netlify"
+publish = "dist"
 
 [functions]
-directory = ".adaptivejs/output/netlify/server"
+directory = ".adaptivejs/output/netlify"

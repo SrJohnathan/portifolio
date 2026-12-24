@@ -1,6 +1,6 @@
-"client";
+"hydrate";
 
-import { createContext, useContext, useEffect, useReactive } from "@adaptivejs/web";
+import { createContext, events, signal, useContext } from "@adaptive-js/web";
 
 const ThemeContext = createContext({
   name: "Adaptive hooks",
@@ -15,17 +15,17 @@ function ThemeBadge() {
     <span
       className="hookBadge"
       style={() => ({
-        backgroundColor: theme.current.accent,
-        color: theme.current.color,
+        backgroundColor: theme.accent,
+        color: theme.color,
       })}
     >
-      {() => `Context: ${theme.current.name}`}
+      {() => `Context: ${theme.name}`}
     </span>
   );
 }
 
 function CounterPanel(props: { title: string; description: string }) {
-  const [count, setCount] = useReactive(0);
+  const [count, setCount] = signal(0);
 
   return (
     <article className="hookCard">
@@ -50,17 +50,19 @@ function CounterPanel(props: { title: string; description: string }) {
 }
 
 export default function JsxHooksApp() {
-  const [name, setName] = useReactive("Adaptive");
-  const [effectLog, setEffectLog] = useReactive("Aguardando interacao");
-  const [lastSync, setLastSync] = useReactive("idle");
+  const [name, setName] = signal("Adaptive");
+  const [effectLog, setEffectLog] = signal("Aguardando interacao");
+  const [lastSync, setLastSync] = signal("idle");
 
-  useEffect(() => {
-    setEffectLog(`useEffect sincronizou com "${name()}"`);
-    setLastSync(new Date().toLocaleTimeString("pt-BR", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }));
-  }, [name]);
+  events(() => {
+    setEffectLog(`events sincronizou com "${name()}"`);
+    setLastSync(
+      new Date().toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    );
+  });
 
   return (
     <ThemeContext.Provider
@@ -76,9 +78,8 @@ export default function JsxHooksApp() {
             <p className="sectionTag">JSX Hooks Demo</p>
             <h1 className="hookTitle">Hooks funcionando em componentes JSX normais.</h1>
             <p className="hookIntro">
-              Esta tela prova que `useReactive`, `useContext` e `useEffect`
-              continuam elegantes mesmo quando a autoria vai pelo caminho JSX mais
-              tradicional.
+              Esta tela prova que `signal`, `useContext` e `events` continuam elegantes mesmo
+              quando a autoria vai pelo caminho JSX mais tradicional.
             </p>
           </div>
 
@@ -100,7 +101,7 @@ export default function JsxHooksApp() {
             id="jsx-name"
             className="hookInput"
             value={() => name()}
-            onInput={(event) => setName((event.target as HTMLInputElement).value)}
+            onInput={(event) => setName(event.currentTarget.value)}
             placeholder="Digite algo para disparar o effect"
           />
           <p className="hookMirror">
@@ -111,7 +112,7 @@ export default function JsxHooksApp() {
         <div className="hookGrid">
           <CounterPanel
             title="Counter A"
-            description="Cada clique atualiza um estado isolado via useReactive e rerenderiza so o necessario."
+            description="Cada clique atualiza um estado isolado via signal e rerenderiza so o necessario."
           />
           <CounterPanel
             title="Counter B"

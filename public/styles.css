@@ -752,3 +752,16 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+.composeForm {
+  display: grid;
+  gap: 14px;
+}
+
+.hookFieldSpaced {
+  margin-top: 16px;
+}
+
+.hookActionButton {
+  margin-top: 16px;
+}

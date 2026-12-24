@@ -1,7 +1,6 @@
-"client";
+"hydrate";
 
-import { useReactive } from "@adaptivejs/web";
-import { useEffect } from "@adaptivejs/web";
+import { init, signal } from "@adaptive-js/web";
 
 const stack = [
   "Rust",
@@ -117,7 +116,7 @@ const certifications = [
 ];
 
 export default function PortfolioApp() {
-  const [selectedProject, setSelectedProject] = useReactive(featuredProjects[0]);
+  const [selectedProject, setSelectedProject] = signal(featuredProjects[0]);
   const titleMap: Record<"hero" | "stack" | "experience" | "projects" | "contact", string> = {
     hero: "Engenheiro de Software Full-Stack",
     stack: "Tecnologia como alavanca de produto, performance e clareza.",
@@ -126,17 +125,17 @@ export default function PortfolioApp() {
     contact: "Se o desafio pede performance, produto e profundidade tecnica, vamos conversar.",
   };
 
-  const [typedHeroTitle, setTypedHeroTitle] = useReactive("");
-  const [typedStackTitle, setTypedStackTitle] = useReactive(titleMap.stack);
-  const [typedExperienceTitle, setTypedExperienceTitle] = useReactive(titleMap.experience);
-  const [typedProjectsTitle, setTypedProjectsTitle] = useReactive(titleMap.projects);
-  const [typedContactTitle, setTypedContactTitle] = useReactive(titleMap.contact);
-  const [stackTypingActive, setStackTypingActive] = useReactive(false);
-  const [experienceTypingActive, setExperienceTypingActive] = useReactive(false);
-  const [projectsTypingActive, setProjectsTypingActive] = useReactive(false);
-  const [contactTypingActive, setContactTypingActive] = useReactive(false);
+  const [typedHeroTitle, setTypedHeroTitle] = signal("");
+  const [typedStackTitle, setTypedStackTitle] = signal(titleMap.stack);
+  const [typedExperienceTitle, setTypedExperienceTitle] = signal(titleMap.experience);
+  const [typedProjectsTitle, setTypedProjectsTitle] = signal(titleMap.projects);
+  const [typedContactTitle, setTypedContactTitle] = signal(titleMap.contact);
+  const [stackTypingActive, setStackTypingActive] = signal(false);
+  const [experienceTypingActive, setExperienceTypingActive] = signal(false);
+  const [projectsTypingActive, setProjectsTypingActive] = signal(false);
+  const [contactTypingActive, setContactTypingActive] = signal(false);
 
-  useEffect(() => {
+  init(() => {
     setTypedHeroTitle("");
     let frame = 0;
     const timer = setInterval(() => {
@@ -150,7 +149,7 @@ export default function PortfolioApp() {
     return () => clearInterval(timer);
   });
 
-  useEffect(() => {
+  init(() => {
     const typeNodes = Array.from(document.querySelectorAll("[data-type-key]"));
     const activeTimers: number[] = [];
     const started = new Set<string>();
@@ -330,7 +329,7 @@ export default function PortfolioApp() {
             </h3>
             <div className="terminalTagRow">
               {stack.map((item) => (
-                <span className="terminalTag">{item}</span>
+                <span key={item} className="terminalTag">{item}</span>
               ))}
             </div>
           </div>
@@ -361,7 +360,7 @@ export default function PortfolioApp() {
 
       <section className="terminalCapabilities">
         {capabilities.map((item) => (
-          <article className="terminalPanel capabilityTerminalCard">
+          <article key={item.id} className="terminalPanel capabilityTerminalCard">
             <div className="terminalPanelBar">
               <span>{item.id}</span>
               <span>[ READY ]</span>
@@ -391,7 +390,7 @@ export default function PortfolioApp() {
 
         <div className="terminalTimeline">
           {experience.map((item) => (
-            <article className="terminalPanel terminalTimelineCard">
+            <article key={item.id} className="terminalPanel terminalTimelineCard">
               <div className="terminalPanelBar">
                 <span>{item.id}</span>
                 <span>{item.period}</span>
@@ -407,7 +406,7 @@ export default function PortfolioApp() {
 
                 <ul className="terminalList">
                   {item.highlights.map((highlight) => (
-                    <li>{highlight}</li>
+                    <li key={highlight}>{highlight}</li>
                   ))}
                 </ul>
               </div>
@@ -434,8 +433,9 @@ export default function PortfolioApp() {
           <div className="terminalProjectRail">
             {featuredProjects.map((project) => (
               <button
+                key={project.id}
                 type="button"
-                className={
+                className={() =>
                   "terminalProjectButton" +
                   (selectedProject().name === project.name ? " terminalProjectButtonActive" : "")
                 }
@@ -463,7 +463,7 @@ export default function PortfolioApp() {
               <p>{() => selectedProject().description}</p>
               <div className="terminalTagRow">
                 {() => selectedProject().stack.map((item) => (
-                  <span className="terminalTag terminalTagDim">{item}</span>
+                  <span key={item} className="terminalTag terminalTagDim">{item}</span>
                 ))}
               </div>
             </div>
@@ -499,7 +499,7 @@ export default function PortfolioApp() {
             <p>Cubos Academy (2022) // Centec (2015)</p>
             <ul className="terminalList terminalCompactList">
               {certifications.map((item) => (
-                <li>{item}</li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>

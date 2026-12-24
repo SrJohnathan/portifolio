@@ -1,4 +1,10 @@
+import type { AdaptiveMetadata, AdaptiveMetadataContext } from "@adaptive-js/shared";
 import JsxHooksApp from "../components/JsxHooksApp";
+import { buildMetadata } from "../seo";
+
+export function generateMetadata({ pathname }: AdaptiveMetadataContext): AdaptiveMetadata {
+  return buildMetadata(pathname);
+}
 
 export default function JsxHooksPage() {
   return (

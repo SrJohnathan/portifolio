@@ -1,69 +1,114 @@
-"client";
+"hydrate";
 
-import { AdaptiveFormData, createContext, useContext, useEffect, useReactive } from "@adaptivejs/web";
+import { createContext, init, signal, useContext } from "@adaptive-js/web";
 import { subscribe } from "../actions";
 
 const CounterContext = createContext({ label: "Adaptive hooks demo" });
 
 function ContextBadge() {
   const ctx = useContext(CounterContext);
-  return <p className="muted">{() => `Context value: ${ctx.current.label}`}</p>;
+  return <p className="hookMirror">{() => `Context value: ${ctx.label}`}</p>;
 }
 
 export default function HooksApp() {
-  const [count, setCount] = useReactive(0);
-  const [status, setStatus] = useReactive("booting");
-  const [email, setEmail] = useReactive("hello@adaptive.dev");
-  const [serverMessage, setServerMessage] = useReactive("No server action called yet.");
-  const [selectedFile, setSelectedFile] = useReactive<File | null>(null);
+  const [count, setCount] = signal(0);
+  const [status, setStatus] = signal("booting");
+  const [email, setEmail] = signal("hello@adaptive.dev");
+  const [serverMessage, setServerMessage] = signal("No server action called yet.");
+  const [selectedFile, setSelectedFile] = signal<File | null>(null);
 
-  useEffect(() => {
+  init(() => {
     setStatus("mounted");
     return () => {
       setStatus("disposed");
     };
   });
 
-  const callSubscribe = async () => {
-    const formData = new AdaptiveFormData();
-    formData.append("email", email());
-    if (selectedFile()) {
-      formData.append("attachment", selectedFile() as File);
+  async function callSubscribe() {
+    try {
+      const result = await subscribe({ email: email(), attachment: selectedFile() });
+      setServerMessage(result.message);
+    } catch (error) {
+      setServerMessage(error instanceof Error ? error.message : "Server action failed.");
     }
-    const result = await subscribe(formData);
-    setServerMessage(result.message);
-  };
+  }
 
   return (
     <CounterContext.Provider value={{ label: "shared through createContext()" }}>
-      <section className="hero">
-        <p className="muted">Client hooks demo</p>
-        <h1>useReactive, useContext and useEffect in the browser</h1>
-        <p className="muted">{() => `useEffect status: ${status()}`}</p>
-        <p className="muted">{() => `Server action: ${serverMessage()}`}</p>
-        <p className="muted">{() => `Selected file: ${selectedFile()?.name ?? "none"}`}</p>
-        <ContextBadge />
-        <input
-          value={() => email()}
-          onInput={(event: InputEvent & { target: HTMLInputElement }) => setEmail(event.target.value)}
-          placeholder="email@example.com"
-        />
-        <input
-          type="file"
-          onChange={(event: Event & { target: HTMLInputElement }) => setSelectedFile(event.target.files?.[0] ?? null)}
-        />
-        <button type="button" onClick={callSubscribe}>Call server action</button>
-        <div className="grid">
-          <article className="card">
+      <section className="hookShowcase">
+        <div className="hookShowcaseTop">
+          <div>
+            <p className="sectionTag">Hooks Demo</p>
+            <h1 className="hookTitle">signal, useContext and init in the browser.</h1>
+            <p className="hookIntro">
+              Esta tela exercita o runtime reativo do AdaptiveJS: estado local com{" "}
+              <code>signal</code>, contexto com <code>createContext</code>/<code>useContext</code>,
+              ciclo de vida com <code>init</code> e uma Server Action com envio de arquivo.
+            </p>
+          </div>
+
+          <div className="hookMetaPanel">
+            <ContextBadge />
+            <div className="hookStatus">
+              <span className="hookStatusLabel">Status do init</span>
+              <strong>{() => status()}</strong>
+              <small>{() => `Server action: ${serverMessage()}`}</small>
+              <small>{() => `Selected file: ${selectedFile()?.name ?? "none"}`}</small>
+            </div>
+          </div>
+        </div>
+
+        <div className="hookComposer">
+          <label className="hookFieldLabel" htmlFor="hooks-email">
+            Email
+          </label>
+          <input
+            id="hooks-email"
+            className="hookInput"
+            value={() => email()}
+            onInput={(event) => setEmail(event.currentTarget.value)}
+            placeholder="email@example.com"
+          />
+
+          <label className="hookFieldLabel hookFieldSpaced" htmlFor="hooks-file">
+            Attachment
+          </label>
+          <input
+            id="hooks-file"
+            className="hookInput"
+            type="file"
+            onChange={(event) => setSelectedFile(event.currentTarget.files?.[0] ?? null)}
+          />
+
+          <button type="button" className="hookButton hookActionButton" onClick={callSubscribe}>
+            Call server action
+          </button>
+        </div>
+
+        <div className="hookGrid">
+          <article className="hookCard">
+            <p className="hookCardEyebrow">Reactive state</p>
             <h3>Counter</h3>
-            <p className="muted">{() => `Current count: ${count()}`}</p>
-            <button type="button" onClick={() => setCount((value) => value + 1)}>Increment</button>
+            <div className="hookMetricRow">
+              <strong className="hookMetricValue">{() => count()}</strong>
+              <span className="hookMetricLabel">updates</span>
+            </div>
+            <button
+              type="button"
+              className="hookButton"
+              onClick={() => setCount((value) => value + 1)}
+            >
+              Increment
+            </button>
           </article>
-          <article className="card">
-            <h3>What this checks</h3>
-            <p className="muted">State updates</p>
-            <p className="muted">Context propagation</p>
-            <p className="muted">Effect execution</p>
+
+          <article className="hookCard">
+            <p className="hookCardEyebrow">What this checks</p>
+            <h3>Runtime checks</h3>
+            <p className="hookCardText">State updates</p>
+            <p className="hookCardText">Context propagation</p>
+            <p className="hookCardText">Lifecycle execution</p>
+            <p className="hookCardText">Server action with multipart payload</p>
           </article>
         </div>
       </section>
