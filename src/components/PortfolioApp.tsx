@@ -81,30 +81,25 @@ const experience = [
 const featuredProjects = [
   {
     id: "OBJ_01",
-    name: "AdaptiveJS / TSX5",
+    name: "AdaptiveJS",
     label: "framework reativo",
     status: "[ ACTIVE ]",
     description:
       "Linha de pesquisa e produto para interface reativa com TSX, SSR, hooks proprios, IR por pagina e caminho multiplataforma.",
     stack: ["TypeScript", "TSX", "Compiler", "SSR", "Reactive UI"],
+    repo: "https://github.com/SrJohnathan/adaptive-js",
+    repoLabel: "github.com/SrJohnathan/adaptive-js",
   },
   {
     id: "OBJ_02",
-    name: "DeckFusion",
-    label: "jogo estrategico 3D",
-    status: "[ R&D ]",
-    description:
-      "Projeto de jogo com identidade propria em LibGDX e Kotlin, explorando sistemas visuais, regras taticas e runtime grafico.",
-    stack: ["Kotlin", "LibGDX", "3D Gameplay"],
-  },
-  {
-    id: "OBJ_03",
     name: "Gdx Effekseer",
     label: "camada open-source grafica",
     status: "[ OSS ]",
     description:
-      "Integracao open-source voltada para efeitos visuais e pipeline grafico, com foco em performance e ergonomia para desenvolvimento.",
-    stack: ["Kotlin", "C++", "Graphics", "Effects"],
+      "Biblioteca open-source dedicada a usar o Effekseer (particulas) no libGDX, com foco em performance e ergonomia para efeitos visuais em jogos.",
+    stack: ["Kotlin", "C++", "libGDX", "Effekseer", "Graphics"],
+    repo: "https://github.com/SrJohnathan/gdx-effekseer",
+    repoLabel: "github.com/SrJohnathan/gdx-effekseer",
   },
 ];
 
@@ -465,6 +460,16 @@ export default function PortfolioApp() {
                 {() => selectedProject().stack.map((item) => (
                   <span key={item} className="terminalTag terminalTagDim">{item}</span>
                 ))}
+              </div>
+              <div className="terminalActions terminalProjectActions">
+                <a
+                  className="terminalButton"
+                  href={() => selectedProject().repo}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {() => `[ ${selectedProject().repoLabel} ]`}
+                </a>
               </div>
             </div>
           </article>
